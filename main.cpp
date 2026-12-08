@@ -172,13 +172,9 @@ protected:
 
         // Animate the popup content when it first appears.
         m_mainLayer->setScale(0.88f);
-        m_mainLayer->setOpacity(0);
-        m_mainLayer->setCascadeOpacityEnabled(true);
-        m_mainLayer->runAction(CCSpawn::create(
-            CCEaseBackOut::create(CCScaleTo::create(0.24f, 1.f)),
-            CCFadeTo::create(0.20f, 255),
-            nullptr
-        ));
+        m_mainLayer->runAction(
+            CCEaseBackOut::create(CCScaleTo::create(0.28f, 1.f))
+        );
 
         return true;
     }
