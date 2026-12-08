@@ -63,20 +63,35 @@ class HackPopup : public geode::Popup {
 protected:
     CCLabelBMFont* m_speedLabel = nullptr;
 
-    void addToggle(char const* text, bool* value, char const* key, float y) {
-        auto toggle = Toggler::createWithStandardSprites(0.7f, [value, key](Toggler*, bool on) {
+    void addPanel(char const* title, float x, float y, float width = 146.f, float height = 314.f) {
+        auto panel = CCLayerColor::create({38, 38, 38, 255}, width, height);
+        panel->setPosition({x, y});
+        m_mainLayer->addChild(panel, 0);
+
+        auto header = CCLayerColor::create({229, 45, 104, 255}, width, 23.f);
+        header->setPosition({0.f, height - 23.f});
+        panel->addChild(header);
+
+        auto label = CCLabelBMFont::create(title, "bigFont.fnt");
+        label->setScale(0.42f);
+        label->setPosition({width / 2.f, height - 11.5f});
+        header->addChild(label);
+    }
+
+    void addToggle(char const* text, bool* value, char const* key, float x, float y) {
+        auto toggle = Toggler::createWithStandardSprites(0.62f, [value, key](Toggler*, bool on) {
             *value = on;
             Mod::get()->setSavedValue<bool>(key, on);
         });
         toggle->setToggled(*value);
-        toggle->setPosition({40.f, y});
-        m_mainLayer->addChild(toggle);
+        toggle->setPosition({x + 13.f, y});
+        m_mainLayer->addChild(toggle, 2);
 
         auto label = CCLabelBMFont::create(text, "bigFont.fnt");
-        label->setScale(0.45f);
+        label->setScale(0.36f);
         label->setAnchorPoint({0.f, 0.5f});
-        label->setPosition({62.f, y});
-        m_mainLayer->addChild(label);
+        label->setPosition({x + 28.f, y});
+        m_mainLayer->addChild(label, 2);
     }
 
     void changeSpeed(int step) {
@@ -92,39 +107,78 @@ protected:
         m_speedLabel->setString(text.c_str());
     }
 
-    void addArrow(char const* text, int step, float x, float y) {
+    void addSpeedButton(char const* text, int step, float x, float y) {
         auto button = Button::createWithNode(
             ButtonSprite::create(text),
             [this, step](Button*) { this->changeSpeed(step); }
         );
-        button->setScale(0.7f);
+        button->setScale(0.62f);
         button->setPosition({x, y});
-        m_mainLayer->addChild(button);
+        m_mainLayer->addChild(button, 2);
     }
 
     bool init() {
-        if (!Popup::init(280.f, 260.f)) return false;
-        this->setTitle("Free Hack Menu");
+        if (!Popup::init(640.f, 390.f)) return false;
+        this->setTitle("NEGA MODE");
 
-        this->addToggle("Noclip", &hacks::noclip, "noclip", 200.f);
-        this->addToggle("Show Hitboxes", &hacks::hitboxes, "hitboxes", 172.f);
-        this->addToggle("No Death Effect", &hacks::noDeathEffect, "no-death-effect", 144.f);
-        this->addToggle("Hide Attempts", &hacks::hideAttempts, "hide-attempts", 116.f);
-        this->addToggle("Unlock All Icons", &hacks::unlockIcons, "unlock-icons", 88.f);
+        // Four compact columns, inspired by the supplied Mega Hack layout.
+        constexpr float panelY = 22.f;
+        constexpr float panelW = 146.f;
+        constexpr float panelH = 314.f;
+        constexpr float rowTop = panelY + panelH - 57.f;
+        constexpr float rowGap = 34.f;
+        constexpr float col1 = 14.f;
+        constexpr float col2 = 170.f;
+        constexpr float col3 = 326.f;
+        constexpr float col4 = 482.f;
 
+        this->addPanel("Gameplay", col1, panelY, panelW, panelH);
+        this->addToggle("Noclip", &hacks::noclip, "noclip", col1, rowTop);
+        this->addToggle("Hide Attempts", &hacks::hideAttempts, "hide-attempts", col1, rowTop - rowGap);
+
+        this->addPanel("Visual", col2, panelY, panelW, panelH);
+        this->addToggle("Show Hitboxes", &hacks::hitboxes, "hitboxes", col2, rowTop);
+        this->addToggle("No Death Effect", &hacks::noDeathEffect, "no-death-effect", col2, rowTop - rowGap);
+
+        this->addPanel("Unlocks", col3, panelY, panelW, panelH);
+        this->addToggle("Unlock Icons", &hacks::unlockIcons, "unlock-icons", col3, rowTop);
+
+        this->addPanel("Speedhack", col4, panelY, panelW, panelH);
         m_speedLabel = CCLabelBMFont::create("", "bigFont.fnt");
-        m_speedLabel->setScale(0.5f);
-        m_speedLabel->setPosition({140.f, 52.f});
-        m_mainLayer->addChild(m_speedLabel);
+        m_speedLabel->setScale(0.48f);
+        m_speedLabel->setPosition({col4 + panelW / 2.f, rowTop - 8.f});
+        m_mainLayer->addChild(m_speedLabel, 2);
         this->updateSpeedLabel();
 
-        this->addArrow("-", -1, 45.f, 52.f);
-        this->addArrow("+", 1, 235.f, 52.f);
+        this->addSpeedButton("-", -1, col4 + 39.f, rowTop - 53.f);
+        this->addSpeedButton("+", 1, col4 + 107.f, rowTop - 53.f);
 
-        auto note = CCLabelBMFont::create("Cheated attempts are not saved", "chatFont.fnt");
-        note->setScale(0.6f);
-        note->setPosition({140.f, 20.f});
-        m_mainLayer->addChild(note);
+        auto safeTitle = CCLabelBMFont::create("RUN SAFETY", "bigFont.fnt");
+        safeTitle->setScale(0.38f);
+        safeTitle->setPosition({col4 + panelW / 2.f, rowTop - 112.f});
+        m_mainLayer->addChild(safeTitle, 2);
+
+        auto safeNote = CCLabelBMFont::create("Cheated runs are\nmarked unsafe", "chatFont.fnt");
+        safeNote->setScale(0.62f);
+        safeNote->setAlignment(kCCTextAlignmentCenter);
+        safeNote->setPosition({col4 + panelW / 2.f, rowTop - 151.f});
+        m_mainLayer->addChild(safeNote, 2);
+
+        auto footer = CCLabelBMFont::create("NEGA MODE  •  GEODE", "chatFont.fnt");
+        footer->setScale(0.58f);
+        footer->setOpacity(150);
+        footer->setPosition({320.f, 9.f});
+        m_mainLayer->addChild(footer, 2);
+
+        // Animate the popup content when it first appears.
+        m_mainLayer->setScale(0.88f);
+        m_mainLayer->setOpacity(0);
+        m_mainLayer->setCascadeOpacityEnabled(true);
+        m_mainLayer->runAction(CCSpawn::create(
+            CCEaseBackOut::create(CCScaleTo::create(0.24f, 1.f)),
+            CCFadeTo::create(0.20f, 255),
+            nullptr
+        ));
 
         return true;
     }
