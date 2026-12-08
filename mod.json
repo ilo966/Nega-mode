@@ -1,0 +1,12 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "android": "2.2091",
+        "win": "2.2091"
+    },
+    "id": "myname.hackmenu",
+    "name": "Free Hack Menu",
+    "version": "v1.0.0",
+    "developer": "myname",
+    "description": "A small free mod menu: noclip, speedhack, hitboxes and more. Cheated runs are not saved."
+}
